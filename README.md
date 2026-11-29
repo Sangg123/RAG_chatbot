@@ -344,3 +344,10 @@ Trong psql, vài lệnh hay dùng:
 SELECT * FROM users;         -- xem toàn bộ user
 \x                           -- bật chế độ hiển thị dọc cho dễ đọc
 \q                           -- thoát
+# Tài khoản test:
+| Vai trò | Username | Password |
+|---|---|---|
+|`admin`| `admin`| `admin123`|
+|`nhân viên` |`sang`| `123456`|
+|`khách hàng`| `nguyen.van.an`| `password123`|
+|`khách hàng`| `tran.thi.binh`| `password123`|
