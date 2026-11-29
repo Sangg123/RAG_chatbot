@@ -61,12 +61,21 @@ class Settings(BaseSettings):
     semantic_similarity_threshold: float = 0.22
     semantic_min_sentences_per_chunk: int = 2
     top_k_chunks: int = 5
+    # Số tin nhắn gần nhất gửi kèm khi chạy tool-calling agent.
+    chat_history_max_messages: int = 8
 
     storage_dir: str = "storage/uploads"
     # None/0 keeps the previous local behavior (no application-level limit).
     # Set MAX_UPLOAD_MB=20 on Render to protect the 512 MB instance.
     max_upload_mb: int | None = None
     allow_public_registration: bool = True
+
+    # ── Đa kênh: Telegram ─────────────────────────────────────
+    # Token lấy từ @BotFather. Để trống để tắt kênh Telegram.
+    telegram_bot_token: str | None = None
+    # Bắt buộc ở production. Telegram gửi lại trong header
+    # X-Telegram-Bot-Api-Secret-Token khi gọi webhook.
+    telegram_webhook_secret: str | None = None
 
     @field_validator("database_url", mode="before")
     @classmethod
