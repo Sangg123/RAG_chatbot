@@ -60,6 +60,7 @@ Frontend được triển khai trong thư mục `RAG_chatbot_frontend` với cá
 
 - Giao diện người dùng hiện đại
 - Trò chuyện real-time
+- Trang mua hàng demo tại `/store` để tạo đơn thử cho tool calling
 - Quản lý tài liệu
 - Cấu hình người dùng
 - Đăng nhập/đăng xuất
@@ -171,6 +172,9 @@ Backend cung cấp các endpoint API chính (tiền tố `/api/v1`):
 - `GET /messages/{id}/citations` - Lấy trích dẫn RAG của câu trả lời
 - `GET /messages/{id}/tool-calls` - Lấy các tool call AI đã thực hiện
 - `POST /channels/telegram/webhook` - Nhận update từ Telegram (xác thực bằng secret header)
+- `GET /storefront/products` - Danh mục sản phẩm cố định của trang mua hàng demo
+- `GET /storefront/customers` - Danh sách tài khoản có thể nhận đơn (demo, không auth)
+- `POST /storefront/orders` - Tạo đơn hàng demo và lưu vào PostgreSQL
 - `GET /health` - Kiểm tra tình trạng hệ thống
 
 ### SSE events của chat
@@ -244,6 +248,25 @@ Tài khoản demo dùng để thử (mật khẩu `password123`):
 | `vu.thi.lan` | `DH1001` | `0945678901` |
 
 > Đây là tài khoản demo với mật khẩu công khai. Khi triển khai thật phải xóa hoặc vô hiệu hóa các tài khoản này và đổi mật khẩu admin.
+
+### Tạo đơn mới từ trang mua hàng demo
+
+Mở `/store` trên frontend để mô phỏng một khách hàng mua hàng:
+
+1. Chọn một tài khoản khách hàng đang hoạt động (`role = user`) trong bảng `users`.
+2. Chọn sản phẩm từ danh mục cố định (không ghi vào DB) và thêm vào giỏ.
+3. Điền tên, số điện thoại, địa chỉ rồi đặt hàng.
+
+Đơn mới được ghi vào `orders` + `order_items` với `user_id` của tài khoản đã
+chọn, trạng thái `PENDING`, thanh toán `UNPAID`. Sau đó đăng nhập đúng tài khoản
+đó và hỏi chatbot theo mã đơn hoặc số điện thoại, ví dụ:
+
+- `Đơn DH123456 đang ở đâu?`
+- `SĐT 0901234567 có đơn nào chưa giao?`
+
+Ba endpoint `/storefront/*` cố tình **không yêu cầu đăng nhập** để tiện demo.
+Không dùng nguyên trạng cho production thật vì sẽ lộ danh sách tài khoản và cho
+phép tạo đơn tùy ý.
 
 ### Bảng dữ liệu mới
 

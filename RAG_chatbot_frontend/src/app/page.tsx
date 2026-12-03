@@ -12,6 +12,7 @@ import {
     Search,
     Send,
     ShieldCheck,
+    ShoppingBag,
     Sparkles,
     Star,
     Zap,
@@ -153,6 +154,12 @@ export default function LandingPage() {
                     </Link>
 
                     <nav className="hidden items-center gap-7 text-sm font-medium text-muted-foreground md:flex">
+                        <Link
+                            href="/store"
+                            className="transition-colors hover:text-foreground"
+                        >
+                            Cửa hàng
+                        </Link>
                         <a
                             href="#features"
                             className="transition-colors hover:text-foreground"
@@ -229,12 +236,23 @@ export default function LandingPage() {
                                     className="h-11 px-5 text-sm"
                                 />
                                 <Link
-                                    href="/register"
+                                    href="/store"
                                     className={buttonVariants({
                                         variant: "outline",
                                         size: "lg",
                                         className:
                                             "h-11 gap-2 bg-card px-5 text-sm",
+                                    })}
+                                >
+                                    <ShoppingBag className="size-4" />
+                                    Mua sắm thử
+                                </Link>
+                                <Link
+                                    href="/register"
+                                    className={buttonVariants({
+                                        variant: "ghost",
+                                        size: "lg",
+                                        className: "h-11 gap-2 px-4 text-sm",
                                     })}
                                 >
                                     Tạo tài khoản
