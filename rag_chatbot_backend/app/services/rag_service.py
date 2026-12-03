@@ -329,13 +329,29 @@ def build_context_prompt(question: str, chunk_texts: Sequence[str]) -> str:
     )
 
 
-def _chat_model_candidates() -> list[str]:
-    candidates = [settings.gemini_chat_model]
-    for model in settings.gemini_fallback_models.split(","):
-        model = model.strip()
-        if model and model not in candidates:
-            candidates.append(model)
+def _model_candidates(primary: str, *fallback_groups: str) -> list[str]:
+    candidates: list[str] = []
+    for raw_models in (primary, *fallback_groups):
+        for model in raw_models.split(","):
+            model = model.strip()
+            if model and model not in candidates:
+                candidates.append(model)
     return candidates
+
+
+def _chat_model_candidates() -> list[str]:
+    return _model_candidates(
+        settings.gemini_chat_model,
+        settings.gemini_fallback_models,
+        settings.gemini_emergency_fallback_models,
+    )
+
+
+def _title_model_candidates() -> list[str]:
+    return _model_candidates(
+        settings.gemini_title_model,
+        settings.gemini_emergency_fallback_models,
+    )
 
 
 def _should_try_fallback(exc: Exception) -> bool:
@@ -422,19 +438,36 @@ def generate_conversation_title(first_user_message: str) -> str:
         "Return only the title text, no quotes, no punctuation at the end, max 8 words.\n\n"
         f"User message:\n{first_user_message}"
     )
-    response = _genai_client.models.generate_content(
-        model=settings.gemini_title_model,
-        contents=prompt,
-        config=GenerateContentConfig(temperature=0),
-    )
-    title = (response.text or "").strip().strip('"\'').strip()
-    title = " ".join(title.split())
+    last_error: Exception | None = None
 
-    if not title:
-        return "New conversation"
+    for model in _title_model_candidates():
+        try:
+            response = _genai_client.models.generate_content(
+                model=model,
+                contents=prompt,
+                config=GenerateContentConfig(temperature=0),
+            )
+            title = (response.text or "").strip().strip('"\'').strip()
+            title = " ".join(title.split())
 
-    words = title.split()
-    if len(words) > 8:
-        title = " ".join(words[:8])
+            if not title:
+                return "New conversation"
 
-    return title[:255]
+            words = title.split()
+            if len(words) > 8:
+                title = " ".join(words[:8])
+
+            return title[:255]
+        except Exception as exc:
+            last_error = exc
+            if not _should_try_fallback(exc):
+                raise
+            logger.warning(
+                "Gemini title model %s is unavailable (%s); trying next fallback",
+                model,
+                exc,
+            )
+
+    if last_error is not None:
+        raise last_error
+    raise RuntimeError("No Gemini title model candidates configured")

@@ -109,9 +109,10 @@ REFRESH_TOKEN_EXPIRE_DAYS=7
 
 # Google Gemini API
 GEMINI_API_KEY=your_gemini_api_key_here
-GEMINI_CHAT_MODEL=gemini-3.5-flash
-GEMINI_TITLE_MODEL=gemini-3.1-flash-lite
-GEMINI_FALLBACK_MODELS=gemini-3.1-flash-lite
+GEMINI_CHAT_MODEL=gemini-3.5-flash-lite
+GEMINI_TITLE_MODEL=gemini-3.5-flash-lite
+GEMINI_FALLBACK_MODELS=gemini-3.5-flash,gemini-3.1-flash-lite,gemini-flash-lite-latest
+GEMINI_EMERGENCY_FALLBACK_MODELS=gemini-3.5-flash-lite,gemini-flash-lite-latest
 
 # Embeddings
 # Local: ollama. Free cloud: gemini (no Ollama container needed).

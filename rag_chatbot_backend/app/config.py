@@ -34,11 +34,19 @@ class Settings(BaseSettings):
     admin_seed_password: str = "admin123"
 
     gemini_api_key: str
-    gemini_chat_model: str = "gemini-3.5-flash"
-    gemini_title_model: str = "gemini-3.1-flash-lite"
+    gemini_chat_model: str = "gemini-3.5-flash-lite"
+    gemini_title_model: str = "gemini-3.5-flash-lite"
     # Comma-separated models tried in order when the primary model is
     # overloaded/unavailable (e.g. 503 "high demand").
-    gemini_fallback_models: str = "gemini-3.1-flash-lite"
+    gemini_fallback_models: str = (
+        "gemini-3.5-flash,gemini-3.1-flash-lite,gemini-flash-lite-latest"
+    )
+    # Luôn thử các model nhẹ này cuối cùng, kể cả khi biến môi trường trên
+    # Render vẫn còn cấu hình model cũ. Giúp chat không chết khi model chính
+    # bị quá tải trong thời gian dài.
+    gemini_emergency_fallback_models: str = (
+        "gemini-3.5-flash-lite,gemini-flash-lite-latest"
+    )
 
     # "ollama" keeps local development unchanged. Use "gemini" on free hosts
     # that cannot run a local embedding model (e.g. Render 512 MB RAM).
