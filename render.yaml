@@ -37,6 +37,10 @@ services:
         value: gemini-3.5-flash,gemini-3.1-flash-lite,gemini-flash-lite-latest
       - key: GEMINI_EMERGENCY_FALLBACK_MODELS
         value: gemini-3.5-flash-lite,gemini-flash-lite-latest
+      # Render Singapore co the gui request Gemini qua IPv6 va bi Google bao
+      # "User location is not supported"; bat IPv4 de tranh loi nay.
+      - key: GEMINI_FORCE_IPV4
+        value: "true"
 
       # Gemini embeddings replace the local Ollama container on free hosting.
       - key: EMBEDDING_PROVIDER

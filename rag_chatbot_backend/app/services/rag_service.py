@@ -9,7 +9,12 @@ from typing import Sequence
 import httpx
 from markitdown import MarkItDown
 from google import genai
-from google.genai.types import Content, EmbedContentConfig, GenerateContentConfig
+from google.genai.types import (
+    Content,
+    EmbedContentConfig,
+    GenerateContentConfig,
+    HttpOptions,
+)
 from langchain_core.embeddings import Embeddings
 from langchain_experimental.text_splitter import SemanticChunker
 from langchain_text_splitters import RecursiveCharacterTextSplitter
@@ -27,7 +32,34 @@ _text_splitter = RecursiveCharacterTextSplitter(
     chunk_size=settings.chunk_size,
     chunk_overlap=settings.chunk_overlap,
 )
-_genai_client = genai.Client(api_key=settings.gemini_api_key)
+
+
+def _build_genai_client() -> genai.Client:
+    """Create the Gemini client, optionally forcing IPv4.
+
+    Some networks (notably Render Singapore) send Gemini API requests over
+    IPv6, but Google may classify those addresses as an unsupported location.
+    Binding the HTTP transports to 0.0.0.0 makes the SDK use IPv4.
+    """
+    http_options = None
+    if settings.gemini_force_ipv4:
+        http_options = HttpOptions(
+            client_args={
+                "transport": httpx.HTTPTransport(local_address="0.0.0.0")
+            },
+            async_client_args={
+                "transport": httpx.AsyncHTTPTransport(local_address="0.0.0.0")
+            },
+        )
+    logger.info("Gemini HTTP client force_ipv4=%s", settings.gemini_force_ipv4)
+
+    return genai.Client(
+        api_key=settings.gemini_api_key,
+        http_options=http_options,
+    )
+
+
+_genai_client = _build_genai_client()
 
 
 _md_converter = MarkItDown()

@@ -171,9 +171,11 @@ Nếu không dùng Blueprint:
 | `DATABASE_URL` | `postgresql+asyncpg://...neon.tech/neondb?ssl=require` |
 | `JWT_SECRET_KEY` | Chuỗi random dài, bí mật |
 | `GEMINI_API_KEY` | Key Gemini |
-| `GEMINI_CHAT_MODEL` | `gemini-3.5-flash` |
-| `GEMINI_TITLE_MODEL` | `gemini-3.1-flash-lite` |
-| `GEMINI_FALLBACK_MODELS` | `gemini-3.1-flash-lite` |
+| `GEMINI_CHAT_MODEL` | `gemini-3.5-flash-lite` |
+| `GEMINI_TITLE_MODEL` | `gemini-3.5-flash-lite` |
+| `GEMINI_FALLBACK_MODELS` | `gemini-3.5-flash,gemini-3.1-flash-lite,gemini-flash-lite-latest` |
+| `GEMINI_EMERGENCY_FALLBACK_MODELS` | `gemini-3.5-flash-lite,gemini-flash-lite-latest` |
+| `GEMINI_FORCE_IPV4` | `true` |
 | `EMBEDDING_PROVIDER` | `gemini` |
 | `GEMINI_EMBED_MODEL` | `gemini-embedding-001` |
 | `GEMINI_EMBED_DIM` | `1536` |
@@ -215,6 +217,18 @@ Xem log Render để chắc chắn:
 - `/health` trả `embedding_provider: "gemini"`. Nếu vẫn là `"ollama"`, kiểm tra lại biến `EMBEDDING_PROVIDER`.
 
 > Request đầu tiên sau 15 phút idle có thể mất khoảng 1 phút do Render free spin down. Đây là bình thường.
+
+### 3.4.1. Lỗi Gemini `400 User location is not supported`
+
+Lỗi này không phải do code RAG. Render Singapore đôi khi gửi request Gemini
+qua IPv6 và Google phân loại sai vị trí của dải IPv6 đó.
+
+- Code mặc định đã bật `GEMINI_FORCE_IPV4=true` để buộc request Gemini đi IPv4.
+  Kiểm tra log Render có dòng `Gemini HTTP client force_ipv4=True`.
+- Nếu vẫn còn lỗi, tạo **Render Web Service mới ở region Oregon (US West)**.
+  Render không cho đổi region của service đã tạo. Sau khi có URL mới, cập nhật
+  `NEXT_PUBLIC_API_URL` trên Vercel và redeploy frontend.
+- Xem thêm: [Google AI Developers – lỗi location](https://discuss.ai.google.dev/t/gemini-api-400-failed-precondition-user-location-not-supported-from-render-singapore/208754).
 
 ### 3.5. Bật kênh Telegram (tùy chọn)
 

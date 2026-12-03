@@ -113,6 +113,8 @@ GEMINI_CHAT_MODEL=gemini-3.5-flash-lite
 GEMINI_TITLE_MODEL=gemini-3.5-flash-lite
 GEMINI_FALLBACK_MODELS=gemini-3.5-flash,gemini-3.1-flash-lite,gemini-flash-lite-latest
 GEMINI_EMERGENCY_FALLBACK_MODELS=gemini-3.5-flash-lite,gemini-flash-lite-latest
+# Tránh lỗi 400 "User location is not supported" trên Render Singapore.
+GEMINI_FORCE_IPV4=true
 
 # Embeddings
 # Local: ollama. Free cloud: gemini (no Ollama container needed).

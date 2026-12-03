@@ -47,6 +47,11 @@ class Settings(BaseSettings):
     gemini_emergency_fallback_models: str = (
         "gemini-3.5-flash-lite,gemini-flash-lite-latest"
     )
+    # Render Singapore sometimes routes outbound Gemini traffic over IPv6,
+    # which Google misclassifies as an unsupported location (HTTP 400:
+    # "User location is not supported"). Force IPv4 by default; set false only
+    # for hosts that don't provide IPv4 connectivity.
+    gemini_force_ipv4: bool = True
 
     # "ollama" keeps local development unchanged. Use "gemini" on free hosts
     # that cannot run a local embedding model (e.g. Render 512 MB RAM).
